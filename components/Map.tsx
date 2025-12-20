@@ -2,16 +2,14 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
-import { UserMarker } from '@/types';
+import { Marker as MarkerType } from '@/types';
 
 
 interface MapProps {
-  markers: UserMarker[];
+  markers: MarkerType[];
   onMapLongPress: (e: any) => void;
-  onMarkerPress: (id: string) => void;
+  onMarkerPress: (id: number) => void;
 }
-
-
 
 export default function Map({ markers, onMapLongPress, onMarkerPress }: MapProps) {
   const [loading, setLoading] = useState(true);
@@ -19,36 +17,39 @@ export default function Map({ markers, onMapLongPress, onMarkerPress }: MapProps
   
   return (
       <View style={styles.container}>
-        {loading && (
-          <View style={styles.container}>
-            <Text style={styles.text}>Загрузка карты...</Text>
-          </View>
-        )}
-        <MapView
-          style={styles.map}
-          initialRegion={{
-            latitude: 58.0102,
-            longitude: 56.2502,
-            latitudeDelta: 0.0922,
-            longitudeDelta: 0.0421,
-          }}
-          onLongPress={onMapLongPress}
-          onMapReady={() => setLoading(false)}
-        >
-          {markers.map((marker) => (
-            <Marker
-              key={marker.id}
-              coordinate={marker.coordinate}
-              title={marker.title}
-              description={marker.description}
-              onPress={() => onMarkerPress(marker.id)}
-              image={markerIcon}
-            />
-          ))}
-        </MapView>
-      </View>
-    );
-  }
+      {loading && (
+        <View style={styles.container}>
+          <Text style={styles.text}>Загрузка карты...</Text>
+        </View>
+      )}
+
+      <MapView
+        style={styles.map}
+        initialRegion={{
+          latitude: 57.962143,
+          longitude: 56.187184,
+          latitudeDelta: 0.0922,
+          longitudeDelta: 0.0421,
+        }}
+        onLongPress={onMapLongPress}
+        onMapReady={() => setLoading(false)}
+      >
+        
+        {markers.map((marker) => (
+          <Marker
+            key={marker.id}
+            coordinate={{
+              latitude: marker.latitude,
+              longitude: marker.longitude,
+            }}
+            onPress={() => onMarkerPress(marker.id!)}
+            image={markerIcon}
+          />
+        ))}
+      </MapView>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   container: {

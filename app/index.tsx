@@ -1,37 +1,38 @@
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import Map from '@/components/Map';
-import { MarkerList, UserMarker } from '@/types';
+import { useDatabase } from '@/contexts/DatabaseContext';
 
 
 export default function MapScreen() {
-  const [markers, setMarkers] = useState<UserMarker[]>(MarkerList);
   const router = useRouter();
+  const { markers, addMarker, isLoading } = useDatabase();
 
-  const onMapLongPress = (e: any) => {
-    const newMarker: UserMarker = {
-      id: String(markers.length),
-      coordinate: {
-        latitude: e.nativeEvent.coordinate.latitude,
-        longitude: e.nativeEvent.coordinate.longitude,
-      },
-      title: `Маркер №${markers.length}`,
-      description: 'Текущее описание маркера',
-      images: [],
-    };
-
-    setMarkers([...markers, newMarker]);
-    MarkerList.push(newMarker); 
+  const onMapLongPress = async (e: any) => {
+  const { latitude, longitude } = e.nativeEvent.coordinate;
+  try {
+      await addMarker({ latitude, longitude });
+  } catch (error) {
+      console.error("Ошибка при добавлении маркера:", error);
+  }
   };
 
-  const onMarkerPress = (id: string) => {
+  const onMarkerPress = (id: number) => {
       router.push({
       pathname: '/marker/[id]',
       params: { id },
     });
   };
+
+  if (isLoading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#fff" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container} >
@@ -42,4 +43,9 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+    loader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
